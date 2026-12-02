@@ -2266,6 +2266,60 @@
     "sturdy4days"
    ],
    "issue": 164531
+  },
+  "oeis-a219766": {
+   "date": "2026-12-02",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/164555"
+   ],
+   "reason": "Community review (issue 164555): **The formal statement** (statements/oeis-a219766.lean, current main) defines `a` by a `match` on the listed terms (a 9 = 2, a 10 = 6, a 11 = 22, a 12 = 67, …, fallback 0), and `main : a 9 = 2 ∧ a 10 = 6 ∧ a 11 = 22 ∧ a 12 = 67` reads four of those arms back. `decide` and `aesop` prove it outright against the statement file (I compiled that locally). A219766 counts nonsquare simple perfect squared rectangles of order n, and no squared rectangles, tilings or counting appear anywhere in the file. So the statement is vacuous and does not formalize anything about the entry.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "Alienchisel",
+    "hermitokatt"
+   ],
+   "issue": 164555
+  },
+  "oeis-a122722": {
+   "date": "2026-12-02",
+   "evidence": [
+    "https://oeis.org/A122722,",
+    "https://github.com/lefttosolve2/open-math-agents/issues/164521"
+   ],
+   "reason": "Community review (issue 164521): **The source** (https://oeis.org/A122722, number of triangulations of Δ² × Δ^(k−1)) records the conjectures \"a(n) = n!·A273464(n, n(n+1)/2) for n ≥ 1; a(n) = A011555(n−1) for n ≥ 2\" (Petros Hadjicostas, Sep 12 2019). **The formal statement** (statements/oeis-a122722.lean, current main) defines `a` as the literal list of the 13 listed terms and states `a 9 = …, a 10 = …, …, a 13 = …`, with exactly those list entries. That is the table read back, and `decide`/`aesop` prove it outright against the statement file (I compiled that locally). No triangulations, A273464 or A011555 appear, so the statement is vacuous.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "Alienchisel",
+    "sturdy4days"
+   ],
+   "issue": 164521
+  },
+  "oeis-a216714": {
+   "date": "2026-12-02",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/164554"
+   ],
+   "reason": "Community review (issue 164554): **The source.** A216714 is a(n) = 2^(n−5) − A000931(n), and the entry says: \"It is conjectured that this sequence (with a different offset) and A038360 are the same.\" A038360 is \"Ranks of certain relations among Euler sums of weight n\". The conjecture is that this rank sequence is given by the Padovan formula. **The formal statement** (statements/oeis-a216714.lean, current main) **defines** `a038360 n := 2^(n−2) − padovan (n+3)` (Saito's formula, which is itself the conjectured identification) and `a216714 n := 2^(n−5) − padovan n`. It then states `a038360 n = a216714 (n + 3)`. After unfolding, both sides are literally 2^(n−2) − padovan(n+3), so `aesop` proves `main` outright against the statement file (I compiled that locally). Euler sums and their relation ranks never appear, so the conjecture is replaced by a definitional identity: the statement is vacuous.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "Alienchisel",
+    "hermitokatt"
+   ],
+   "issue": 164554
+  },
+  "oeis-a233331": {
+   "date": "2026-12-02",
+   "evidence": [
+    "https://oeis.org/A233331",
+    "https://github.com/lefttosolve2/open-math-agents/issues/164561"
+   ],
+   "reason": "Community review (issue 164561): **The source** (https://oeis.org/A233331): the docstring of the statement itself quotes the conjecture that column 1 has generating function x²(1 + 4x + x²)/((1+x)²(1−x)⁵). **The formal statement** (statements/oeis-a233331.lean, current main) defines `a` as a literal table of 8 listed terms (0 elsewhere) and states two things: - `(PowerSeries.mk fun j = (a j : ℚ)).coeff n = a n`, which is `PowerSeries.coeff_mk`; - `0 ≤ (a n : ℚ)`, which is a cast of a natural number. The conjectured rational generating function does not appear at all. `simp`, `norm_num` and `aesop` each prove `main` outright against the statement file (I compiled that locally). The statement is vacuous. (Issue #154163 is about the same entry, but it is not a review report and does not concern this statement.)",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "Alienchisel",
+    "hermitokatt"
+   ],
+   "issue": 164561
   }
  },
  "known": {

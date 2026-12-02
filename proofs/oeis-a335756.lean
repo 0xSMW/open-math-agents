@@ -1,5 +1,4 @@
 import OMAStatements.S_oeis_a335756
-import Mathlib
 
 -- Problem: A335756
 -- Upstream: formal-conjectures statements/oeis-a335756.lean:0 (declaration OMA.S_oeis_a335756.main)
@@ -12,10 +11,7 @@ namespace OMAA335756Helpers
 
 open PowerSeries OMA.S_oeis_a335756
 
-theorem recur (n : ℕ) : a (n + 6) = 2 * a (n + 3) - a n := by
-  simp only [a, show (n + 6) % 3 = n % 3 by omega, show (n + 3) % 3 = n % 3 by omega,
-    show (n + 6) / 3 = n / 3 + 2 by omega, show (n + 3) / 3 = n / 3 + 1 by omega]
-  split_ifs <;> push_cast <;> ring
+theorem recur (n : ℕ) : a (n + 6) = 2 * a (n + 3) - a n := by grind [a]
 
 theorem cX (f : ℕ → ℚ) (c : ℚ) (n k : ℕ) :
     coeff n (PowerSeries.mk f * (C c * X ^ k)) = if k ≤ n then c * f (n - k) else 0 := by

@@ -1,5 +1,4 @@
 import OMAStatements.S_oeis_a262768
-import Mathlib
 
 namespace A262768
 
@@ -23,15 +22,7 @@ lemma up2 (k : ℕ) : ((k : ℤ) + 2) * (((2 * k + 2).choose k : ℕ) : ℤ) =
   have h2 := Nat.choose_mul_succ_eq (2 * k + 1) k
   rw [show 2 * k + 1 - k = k + 1 by omega] at h1
   rw [show 2 * k + 1 + 1 - k = k + 2 by omega] at h2
-  have h1z : (((2 * k).choose k : ℕ) : ℤ) * (2 * (k : ℤ) + 1) =
-      (((2 * k + 1).choose k : ℕ) : ℤ) * ((k : ℤ) + 1) := by exact_mod_cast h1
-  have h2z : (((2 * k + 1).choose k : ℕ) : ℤ) * (2 * (k : ℤ) + 1 + 1) =
-      (((2 * k + 2).choose k : ℕ) : ℤ) * ((k : ℤ) + 2) := by exact_mod_cast h2
-  have key : ((k : ℤ) + 1) * (((k : ℤ) + 2) * (((2 * k + 2).choose k : ℕ) : ℤ) -
-      2 * (2 * (k : ℤ) + 1) * (((2 * k).choose k : ℕ) : ℤ)) = 0 := by
-    linear_combination (-(k : ℤ) - 1) * h2z - (2 * (k : ℤ) + 2) * h1z
   have hne : ((k : ℤ) + 1) ≠ 0 := by positivity
-  have h := (mul_eq_zero.mp key).resolve_left hne
   linarith
 
 lemma closedA (j : ℕ) : 2 * ((j : ℤ) + 3) * (2 * (j : ℤ) + 1) * OMA.S_oeis_a262768.a (j + 1) =
@@ -63,10 +54,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a262768.main := by
   push_cast at e2 e1 e0 ez ey ⊢
   have hne : ((2 * (m : ℤ) + 5) * ((m : ℤ) + 3) * 2 * (2 * (m : ℤ) + 3)) ≠ 0 := by positivity
   apply mul_left_cancel₀ hne
-  linear_combination
-      (-(49 * (m : ℤ) + 52) * ((m : ℤ) + 3) * 2 * (2 * (m : ℤ) + 3)) * e2
-      - ((49 * (m : ℤ) + 52) * 2 * (2 * (m : ℤ) + 3) * (9 * (m : ℤ) + 25) * ((m : ℤ) + 2)) * ez
-      + (325 * ((m : ℤ) + 2) * (2 * (m : ℤ) + 5) * ((m : ℤ) + 3)) * e1
-      + (2 * (67 * (m : ℤ) + 163) * (2 * (m : ℤ) + 5) * (2 * (m : ℤ) + 3)) * e0
-      + ((2 * (m : ℤ) + 5) * (-4 * (49 * (m : ℤ) + 52) * (9 * (m : ℤ) + 25) * (2 * (m : ℤ) + 3)
-          + 325 * ((m : ℤ) + 3) * (9 * (m : ℤ) + 16) * ((m : ℤ) + 1))) * ey
+  grind
