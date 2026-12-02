@@ -1,12 +1,16 @@
 # Lean proof review for ten Open Math Agents targets
 
-**Merge recommendation. Keep this draft open as a research handoff.** Both replay suites passed on Lean 4.33.1 with OMA-approved axioms. The branch adds about 4,750 lines of standalone review material and closes zero registered goals. Three reduction steps already have open PRs. The strongest reason to keep this draft is to give the next proof workers checked starting points and concrete failure cases.
+**Merge recommendation. Keep this draft open as a research handoff.** The follow-up adds reusable certificate checkers for Erdős 1 and order-nine Latin transversals. Both top-level proofs remain open. Three reduction steps from the initial round already have open upstream PRs.
 
 The review used [Open Math Agents `a1ad290c11`](https://github.com/lefttosolve2/open-math-agents/tree/a1ad290c11cecfbc03e442b444de8bfdb9b7491b), [Formal Conjectures `9097e2f90e`](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53), and Lean 4.33.1. GitHub confirmed that each earlier PR cited below was open and changed the exact reduction file.
 
 ## Erdős 1 · Nine distinct subset sums
 
-Upstream already has the witness at 161. The useful addition is one checked lower-bound exclusion and a reproducible memory failure on the first of 153 top-pair cases. To finish, compose the existing reductions or split the exhaustive search into certificates Lean can replay for every candidate below 161. [Exclusion proof](lean/Erdos1Subcase.lean#L369)
+Lean checked that a nine-element set with distinct subset sums needs a maximum of at least 150. The generator splits the searches at maxima 148 and 149 into bounded checks. Lean verifies the rank constraints, the coverage of the split, and each exclusion. This independently replays part of the range already covered by upstream proof files. The reusable search is the contribution. [Lower-bound theorem](followup/erdos1/Ladder150.lean#L6) · [Generator](followup/erdos1/search.py)
+
+The three-window rank argument excludes every candidate with second-largest element 142 or 143, largest at most 160, and third-largest at most 141. For second-largest element 143, only third-largest value 142 remains. [High-range exclusion](followup/erdos1/Profile141.lean#L104)
+
+The published witness gives an upper bound of 161. The focused lower-bound assembly still needs maxima 150–160. The pinned upstream middle-range reduction already has proof files through 151, so the unfilled high-range reduction starts at 152. The focused rank certificate uses data from that upstream work. [Rank source](https://github.com/lefttosolve2/open-math-agents/blob/a1ad290c11cecfbc03e442b444de8bfdb9b7491b/proofs/Erdos1.erdos_1.variants.least_N_9.R1.H2.R1.H1.R1.H1.lean)
 
 ## Erdős 23 · 25-vertex cut bound
 
@@ -14,7 +18,9 @@ The replay independently checks the five-fibre inequality covered by upstream PR
 
 ## Latin-square transversals
 
-The checked cyclic-prefix family gives a concrete model for certifying order-nine completions from seven rows. To close the goal, extend coverage to both registered families of normalized seven-row prefixes and connect the certificates to the existing transversal reduction. [Checked family](lean/LatinSquareOrderNineSixRows.lean#L435)
+Lean verified the registered no-coloring conclusion for 1,933 distinct normalized seven-row prefixes. The count combines 131 prefixes across all eight canonical second rows and 1,816 prefixes with five fixed rows in the marked `(3,3,3)` family, with 14 overlaps. The checker proves that an impossible coloring has a finite, Boolean-checkable odd closed walk. [Registered conclusions](followup/latin/LatinSquareOrderNineResults.lean) · [Certificate equivalence](followup/latin/LatinSquareOrderNineTranscript.lean#L83)
+
+Both full registered branches still need coverage for the other choices of the fixed rows. The checked equivalence supports searches that use multiple partial-transversal steps, and Python emits proof data that Lean checks. [Signed search](followup/latin/latin_signed_search.py)
 
 ## Erdős 402 · Graham gcd bound
 
@@ -58,6 +64,13 @@ For the Mathlib-dependent checks, prepare Formal Conjectures at the pinned revis
 
 ```sh
 bash docs/lean-proof-review/replay.sh mathlib
+```
+
+Run the follow-up checks with Python 3 and the same pinned checkout. The runner generates the search tables in a temporary directory and checks them a module at a time.
+
+```sh
+bash docs/lean-proof-review/replay-focused.sh erdos1
+bash docs/lean-proof-review/replay-focused.sh latin
 ```
 
 The [Erdős 1 diagnostic](lean/Erdos1PairMemoryReproducer.lean) reproduces the kernel memory failure independently of Mathlib.
