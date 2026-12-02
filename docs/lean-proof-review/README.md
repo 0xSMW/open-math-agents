@@ -1,21 +1,48 @@
 # Lean proof review for ten Open Math Agents targets
 
-Ten parallel proof attempts produced Lean-checked partial results. Zero top-level proofs cleared review. This draft records the proof files, the remaining obligations, and the results of independent replay.
+**Merge recommendation. Keep this draft open as a research handoff.** Both replay suites passed on Lean 4.33.1 with OMA-approved axioms. The branch adds about 4,750 lines of standalone review material and closes zero registered goals. Three reduction steps already have open PRs. The strongest reason to keep this draft is to give the next proof workers checked starting points and concrete failure cases.
 
 The review used [Open Math Agents `a1ad290c11`](https://github.com/lefttosolve2/open-math-agents/tree/a1ad290c11cecfbc03e442b444de8bfdb9b7491b), [Formal Conjectures `9097e2f90e`](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53), and Lean 4.33.1. GitHub confirmed that each earlier PR cited below was open and changed the exact reduction file.
 
-| Registered target | Checked result and remaining work |
-|---|---|
-| [`Erdos1.erdos_1.variants.least_N_9`](https://lefttosolve.com/p/Erdos1.erdos_1.variants.least_N_9) | The [witness at 161](lean/Erdos1Attainment.lean) and [one lower-bound case](lean/Erdos1Subcase.lean) passed. The standalone exact candidate passed static lint. Its first exhaustive case exceeded a 2,400 MB kernel memory budget. |
-| [`Erdos23.erdos_23.variants.n5`](https://lefttosolve.com/p/Erdos23.erdos_23.variants.n5) | The [pentagonal inequality](lean/PentagonalOrder23.lean) for the 23-vertex reduction passed. The high-density and non-pentagonal cases and the extremal catalogue's completeness remain open in Lean. Earlier [PR #176068](https://github.com/lefttosolve2/open-math-agents/pull/176068) covers the same reduction step. |
-| [`LatinSquare.oddOrderLeq9LatinSquareTransversal`](https://lefttosolve.com/p/LatinSquare.oddOrderLeq9LatinSquareTransversal) | Every [order-nine completion with the first six rows cyclic](lean/LatinSquareOrderNineSixRows.lean) has a transversal. Order-nine squares outside this family remain uncovered. |
-| [`Erdos402.erdos_402`](https://lefttosolve.com/p/Erdos402.erdos_402) | Pinned Mathlib checked the [prime-pair condition for 7,001–1,000,000](lean/Graham402Mathlib.lean). The larger finite range and the explicit analytic threshold remain open in Lean. Earlier [PR #156861](https://github.com/lefttosolve2/open-math-agents/pull/156861) covers the same reduction step. |
-| [`RamseyNumbers.ramsey_number_three_eight`](https://lefttosolve.com/p/RamseyNumbers.ramsey_number_three_eight) | Lean checked that [one 27-vertex graph has no avoiding extension](lean/Ramsey38CompactWitness.lean). A separate C++ replay covered 477,142 catalogue entries. Catalogue completeness remains unproved in Lean. |
-| [`SnakeInBox.coil_small_dimensions`](https://lefttosolve.com/p/SnakeInBox.coil_small_dimensions) | Lean checked [780 two-label extensions of one construction](lean/CoilDoubleExtensions.lean). The broader certificates introduce a native `bv_decide` axiom outside the checker allowlist. The dimension-seven and dimension-eight upper bounds remain open in Lean. |
-| [`OeisA247824.conjecture_2`](https://lefttosolve.com/p/OeisA247824.conjecture_2) | The [slope-16 trajectory](lean/A247824Slope16.lean) passed with the pinned sieve theorem as a hypothesis. Its unconditional assembly and slopes 17–19 still need verification. |
-| [`AlspachConjecture.alspach_conjecture`](https://lefttosolve.com/p/AlspachConjecture.alspach_conjecture) | Lean checked all [44 finite width-eight certificates](lean/WidthEightCertificates.lean). The full reduction candidate passed static lint. Earlier [PR #113113](https://github.com/lefttosolve2/open-math-agents/pull/113113) covers the same reduction step. |
-| [`Erdos813.erdos_813.variants.erdos_hajnal`](https://lefttosolve.com/p/Erdos813.erdos_813.variants.erdos_hajnal) | A general [graph-deletion lemma](lean/Erdos813WeightedAlteration.lean) passed. The required \(O(\sqrt n)\) bound remains open in Lean. |
-| [`DiophantineTuple.noIntegralDiophantineFiveTuple`](https://lefttosolve.com/p/DiophantineTuple.noIntegralDiophantineFiveTuple) | [Quantitative descent for positive integral triples](lean/DiophantineTripleDescent.lean) passed. Both quadruple exclusions remain open in Lean. |
+## Erdős 1 · Nine distinct subset sums
+
+Upstream already has the witness at 161. The useful addition is one checked lower-bound exclusion and a reproducible memory failure on the first of 153 top-pair cases. To finish, compose the existing reductions or split the exhaustive search into certificates Lean can replay for every candidate below 161. [Exclusion proof](lean/Erdos1Subcase.lean#L369)
+
+## Erdős 23 · 25-vertex cut bound
+
+The replay independently checks the five-fibre inequality covered by upstream PR #176068, giving reviewers a second implementation for that case. The root still needs the high-density cut bound, the non-pentagonal 23-vertex case, and completeness of the six extremal catalogue entries. [Arithmetic proof](lean/PentagonalOrder23.lean#L209) · [Earlier PR #176068](https://github.com/lefttosolve2/open-math-agents/pull/176068)
+
+## Latin-square transversals
+
+The checked cyclic-prefix family gives a concrete model for certifying order-nine completions from seven rows. To close the goal, extend coverage to both registered families of normalized seven-row prefixes and connect the certificates to the existing transversal reduction. [Checked family](lean/LatinSquareOrderNineSixRows.lean#L435)
+
+## Erdős 402 · Graham gcd bound
+
+The independent certificate covers the entire 7,001–1,000,000 reduction step. The 2,045-line certificate overlaps with open PR #156861, so its main value here is cross-checking. Finish the prime-pair coverage up to 2,220,000,000,000 and give an explicit analytic bound beyond that cutoff. [Mathlib proof](lean/Graham402Mathlib.lean#L9) · [Earlier PR #156861](https://github.com/lefttosolve2/open-math-agents/pull/156861)
+
+## Ramsey R(3,8)
+
+The reflection proof checks all avoiding extensions of one 27-vertex graph and can be reused to check more graphs. The external replay covered 477,142 catalogue entries. The upper bound needs Lean-certified coverage of every possible 27-vertex restriction and extension checks for all representatives. [Reflection proof](lean/Ramsey38CompactWitness.lean#L111)
+
+## Hypercube coils
+
+The checked 780 two-label extensions give a test set for a finite checker. The broader bit-vector experiments introduced a native axiom outside OMA’s allowlist. To finish the upper bounds of 48 and 96, prove that the search covers all relevant parity masks and connect its kernel-checked obstructions to the induced-cycle definition. [Two-label check](lean/CoilDoubleExtensions.lean#L65)
+
+## OEIS A247824
+
+The slope-16 trace checks 184 transitions with the existing sieve correctness theorem as a hypothesis. It gives one worked example of the forward-bound method. To finish, discharge that hypothesis in the registered proof, certify the remaining forward and backward bounds, and finish the large indexed-prime witness and remaining rank exclusions. [Slope-16 proof](lean/A247824Slope16.lean#L121)
+
+## Alspach cycle decompositions
+
+All 44 finite width-eight plans passed replay and matched the local reduction candidate, independently checking the input for the step covered by PR #113113. Finish by validating the Langford extension in the exact leaf and closing the other outstanding leaves on that reduction route. [Finite certificates](lean/WidthEightCertificates.lean#L346) · [Earlier PR #113113](https://github.com/lefttosolve2/open-math-agents/pull/113113)
+
+## Erdős 813 · Erdős–Hajnal bound
+
+The graph-deletion lemma is a checked ingredient, and the lower bound is already merged upstream. The proposed application gives only an $O(n^{6/11}\log n)$ bound on paper. The proof needs a construction or stronger alteration estimate that controls the forbidden configurations and attains $O(\sqrt n)$. [Deletion lemma](lean/Erdos813WeightedAlteration.lean#L276)
+
+## Integral Diophantine quintuples
+
+The descent to Euler triples is a checked structural lemma. Its statement does not carry a hypothetical fourth or fifth element along the descent. Finish by formalizing Fujita’s regularity theorem for a hypothetical quintuple and He–Togbé–Ziegler’s Pell and logarithmic bounds excluding extension in the regular case. [Descent proof](lean/DiophantineTripleDescent.lean#L240)
 
 The pentagonal proof adapts work by @STARDUSTLC666 and @science-prince. The slope-16 proof reuses the [merged prime-counting sieve definitions](https://github.com/lefttosolve2/open-math-agents/blob/a1ad290c11cecfbc03e442b444de8bfdb9b7491b/proofs/OeisA247824.conjecture_2.R2.H1.R1.H1.lean).
 
